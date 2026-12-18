@@ -1,0 +1,234 @@
+/* Wspólny skrypt wszystkich podstron. Strona wybierana atrybutem <body data-page="...">. */
+(() => {
+  const C = window.CONFIG;
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const GJ_ICON = '<svg class="gj-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>';
+  const STATUS_LABEL = { finished: "Ukończona", wip: "W produkcji", devlog: "Devlog", canceled: "Anulowana" };
+  const GJ_PROFILE = `https://gamejolt.com/@${C.gamejoltUser}`;
+  const DEFAULT_AVATAR = "https://m.gjcdn.net/user-avatar/200/4952852-qwqiaagj-v4.webp";
+  const page = document.body.dataset.page;
+
+  const PAGES = [
+    { id: "home", href: "./", label: "Start" },
+    { id: "gry", href: "gry.html", label: "Gry" },
+    { id: "aktualnosci", href: "aktualnosci.html", label: "Aktualności" },
+    { id: "o-studiu", href: "o-studiu.html", label: "O studiu" },
+  ];
+
+  /* ---------- nagłówek i stopka ---------- */
+  function chrome() {
+    const nav = document.createElement("nav");
+    nav.innerHTML = `<div class="wrap">
+      <a class="brand" href="./"><img class="js-avatar" alt="" src="${DEFAULT_AVATAR}"><span>${esc(C.studioName)}</span></a>
+      <div class="links">
+        ${PAGES.map((p) => `<a class="${p.id === page ? "active keep" : ""}" href="${p.href}"${p.id === page ? ' aria-current="page"' : ""}>${p.label}</a>`).join("")}
+        <a class="keep" href="${GJ_PROFILE}" target="_blank" rel="noopener">Game Jolt ↗</a>
+      </div></div>`;
+    document.body.prepend(nav);
+    const canvas = document.createElement("canvas");
+    canvas.id = "stars"; canvas.setAttribute("aria-hidden", "true");
+    document.body.prepend(canvas);
+
+    const footer = document.createElement("footer");
+    footer.innerHTML = `<div class="wrap">
+      <span>© ${new Date().getFullYear()} ${esc(C.studioName)} · ${PAGES.map((p) => `<a href="${p.href}">${p.label}</a>`).join(" · ")}</span>
+      <span class="updated" id="updated"></span></div>`;
+    document.body.append(footer);
+    document.querySelectorAll("[data-cfg]").forEach((el) => { const v = C[el.dataset.cfg]; if (typeof v === "string") el.textContent = v; });
+    const pageTitle = document.title;
+    document.title = page === "home" ? `${C.studioName} – niezależne gry` : `${pageTitle} – ${C.studioName}`;
+  }
+
+  /* ---------- dane ---------- */
+  async function getJson(file) {
+    try {
+      const r = await fetch(file, { cache: "no-cache" });
+      if (!r.ok) throw 0;
+      return await r.json();
+    } catch { return null; }
+  }
+
+  function prepGames(data) {
+    const order = { finished: 0, devlog: 1, wip: 1, canceled: 3 };
+    return (data?.games || [])
+      .filter((g) => !C.hidden.includes(g.id))
+      .sort((a, b) => {
+        const pa = C.pinned.indexOf(a.id), pb = C.pinned.indexOf(b.id);
+        if (pa !== -1 || pb !== -1) return (pa === -1 ? 1e9 : pa) - (pb === -1 ? 1e9 : pb);
+        return (order[a.status] ?? 2) - (order[b.status] ?? 2) || b.follower_count - a.follower_count;
+      });
+  }
+  const prepPosts = (data) => (data?.posts || []).filter((p) => !C.hiddenPosts.includes(p.id)).sort((a, b) => b.published - a.published);
+
+  const fmtDate = (ms) => new Date(ms).toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
+
+  /* ---------- renderowanie ---------- */
+  function gameCard(g, newsCount) {
+    const desc = C.descriptions[g.id] || g.description || "";
+    const chips = [...(g.platforms || []), g.follower_count ? `♥ ${g.follower_count}` : ""].filter(Boolean);
+    const canceled = g.status === "canceled";
+    return `<article class="card ${canceled ? "canceled" : ""}">
+      <a class="thumb" href="${esc(g.url)}" target="_blank" rel="noopener" tabindex="-1">
+        ${g.thumbnail ? `<img loading="lazy" src="${esc(g.thumbnail)}" alt="" onerror="this.remove()">` : ""}
+        <span class="badge s-${esc(g.status)}">${STATUS_LABEL[g.status] || "Gra"}</span>
+      </a>
+      <div class="body">
+        <h3>${esc(g.title)}</h3>
+        ${desc ? `<p>${esc(desc)}</p>` : ""}
+        ${newsCount ? `<a class="news-link" href="aktualnosci.html?gra=${g.id}">📰 Aktualności: ${newsCount}</a>` : ""}
+        ${chips.length ? `<div class="meta">${chips.map((c) => `<span class="chip">${esc(c)}</span>`).join("")}</div>` : ""}
+      </div>
+      <a class="play" href="${esc(g.url)}" target="_blank" rel="noopener"><span>${canceled ? "Zobacz na Game Jolt" : "Zagraj na Game Jolt"}</span><span>↗</span></a>
+    </article>`;
+  }
+
+  function renderGames(el, games, posts, limit) {
+    const counts = {};
+    posts.forEach((p) => { if (p.game) counts[p.game.id] = (counts[p.game.id] || 0) + 1; });
+    const list = limit ? games.slice(0, limit) : games;
+    el.innerHTML = list.length ? list.map((g) => gameCard(g, counts[g.id])).join("") : '<p class="empty">Na razie brak gier – zajrzyj wkrótce!</p>';
+  }
+
+  function postCard(p, avatar, compact) {
+    const long = (p.text || "").length > (compact ? 220 : 500);
+    const where = p.game
+      ? `<a class="tag" href="aktualnosci.html?gra=${p.game.id}" title="Wszystkie posty tej gry">🎮 ${esc(p.game.title)}</a>`
+      : `<a class="tag profile" href="aktualnosci.html?gra=profil">✦ Profil studia</a>`;
+    return `<article class="post">
+      <div class="p-body">
+        <div class="p-top"><img src="${esc(avatar)}" alt="">${where}<time datetime="${new Date(p.published).toISOString()}">${fmtDate(p.published)}</time></div>
+        <p class="text ${long || compact ? "clamp" : ""}">${esc(p.text) || "<em>Post bez tekstu</em>"}</p>
+        <div class="p-foot">
+          ${p.likes ? `<span>♥ ${p.likes}</span>` : ""}${p.comments ? `<span>💬 ${p.comments}</span>` : ""}
+          <a href="${esc(p.url)}" target="_blank" rel="noopener">${p.has_article ? "Czytaj artykuł" : long ? "Czytaj dalej" : "Zobacz na Game Jolt"} ↗</a>
+        </div>
+      </div>
+      ${p.image ? `<a class="p-img" href="${esc(p.url)}" target="_blank" rel="noopener" tabindex="-1"><img loading="lazy" src="${esc(p.image)}" alt="" onerror="this.parentNode.remove()"></a>` : ""}
+    </article>`;
+  }
+
+  function renderFeed(el, posts, avatar, compact) {
+    el.innerHTML = posts.length ? posts.map((p) => postCard(p, avatar, compact)).join("") : '<p class="empty">Brak postów w tej kategorii.</p>';
+  }
+
+  function renderUpcoming(el) {
+    const list = C.upcoming || [];
+    const section = el.closest("section");
+    if (!list.length) { section?.remove(); return; }
+    el.innerHTML = list.map((p) => `
+      <article class="featured">
+        <div class="art"><div class="kanji">${esc(p.kanji || p.title)}</div></div>
+        <div class="info">
+          <span class="badge s-soon" style="position:static">W produkcji</span>
+          <h3>${esc(p.title)}</h3>
+          ${p.subtitle ? `<p class="en">${esc(p.subtitle)}</p>` : ""}
+          <p style="color:#d9d6ff;margin:0">${esc(p.text)}</p>
+          ${p.points?.length ? `<ul>${p.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+          ${p.url ? `<div style="margin-top:22px"><a class="btn btn-gj" href="${esc(p.url)}" target="_blank" rel="noopener">${GJ_ICON}Obserwuj projekt</a></div>` : ""}
+        </div>
+      </article>`).join('<div style="height:22px"></div>');
+  }
+
+  function renderSocials(el) {
+    el.innerHTML = C.socials.map((s) =>
+      `<a class="btn ${s.gj ? "btn-gj" : "btn-ghost"}" href="${esc(s.url)}" target="_blank" rel="noopener">${s.gj ? GJ_ICON : ""}${esc(s.label)}</a>`).join("");
+  }
+
+  function applyProfile(p) {
+    if (!p) return;
+    if (p.avatar) document.querySelectorAll(".js-avatar").forEach((i) => (i.src = p.avatar));
+    const banner = $("#hero-banner");
+    if (banner && p.header) banner.style.backgroundImage = `url("${p.header}")`;
+    const f = $("#stat-followers"); if (f && p.follower_count != null) f.textContent = p.follower_count;
+  }
+
+  /* ---------- filtr aktualności ---------- */
+  function newsPage(posts, games, avatar) {
+    const feed = $("#feed"), bar = $("#filters");
+    const titleOf = new Map(games.map((g) => [g.id, g.title]));
+    const groups = new Map();
+    posts.forEach((p) => {
+      const key = p.game ? String(p.game.id) : "profil";
+      const label = p.game ? titleOf.get(p.game.id) || p.game.title : "Profil studia";
+      if (!groups.has(key)) groups.set(key, { label, n: 0 });
+      groups.get(key).n++;
+    });
+    const opts = [["all", "Wszystkie", posts.length], ...[...groups].map(([k, v]) => [k, v.label, v.n])];
+    let current = new URLSearchParams(location.search).get("gra") || "all";
+    if (!opts.some((o) => o[0] === current)) current = "all";
+
+    function show() {
+      bar.innerHTML = opts.map(([k, label, n]) =>
+        `<button class="filter" data-k="${esc(k)}" aria-pressed="${k === current}">${esc(label)}<span class="n">${n}</span></button>`).join("");
+      const list = current === "all" ? posts : posts.filter((p) => (p.game ? String(p.game.id) : "profil") === current);
+      renderFeed(feed, list, avatar, false);
+      const url = new URL(location.href);
+      current === "all" ? url.searchParams.delete("gra") : url.searchParams.set("gra", current);
+      history.replaceState(null, "", url);
+    }
+    bar.addEventListener("click", (e) => {
+      const b = e.target.closest(".filter"); if (!b) return;
+      current = b.dataset.k; show();
+    });
+    show();
+  }
+
+  /* ---------- start ---------- */
+  async function init() {
+    chrome();
+    const socials = $("#socials"); if (socials) renderSocials(socials);
+    const about = $("#about-text"); if (about) about.innerHTML = C.about.map((t) => `<p>${esc(t)}</p>`).join("");
+    const upcoming = $("#upcoming"); if (upcoming) renderUpcoming(upcoming);
+
+    const [gData, pData] = await Promise.all([getJson("games.json"), getJson("posts.json")]);
+    if (!gData && !pData) {
+      document.querySelectorAll("#games, #feed").forEach((el) => (el.innerHTML = '<p class="empty">Nie udało się wczytać danych z Game Jolt. Odśwież stronę za chwilę.</p>'));
+    }
+    applyProfile(gData?.profile);
+    const avatar = gData?.profile?.avatar || DEFAULT_AVATAR;
+    const games = prepGames(gData), posts = prepPosts(pData);
+    const sg = $("#stat-games"); if (sg) sg.textContent = games.length;
+    const sp = $("#stat-posts"); if (sp) sp.textContent = posts.length;
+
+    if (page === "home") {
+      renderGames($("#games"), games, posts, C.homeGames);
+      renderFeed($("#feed"), posts.slice(0, C.homePosts), avatar, true);
+    } else if (page === "gry") {
+      renderGames($("#games"), games, posts);
+    } else if (page === "aktualnosci") {
+      newsPage(posts, games, avatar);
+    }
+    const upd = pData?.updated || gData?.updated;
+    if (upd) $("#updated").textContent = "Dane z Game Jolt: " + new Date(upd).toLocaleDateString("pl-PL");
+    stars();
+  }
+
+  /* ---------- gwiaździste tło ---------- */
+  function stars() {
+    const c = $("#stars"), ctx = c.getContext("2d");
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let list = [];
+    function resize() {
+      c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio;
+      const n = Math.round((innerWidth * innerHeight) / 6000);
+      list = Array.from({ length: n }, () => ({
+        x: Math.random() * c.width, y: Math.random() * c.height,
+        r: (Math.random() * 1.2 + 0.3) * devicePixelRatio, p: Math.random() * Math.PI * 2,
+        s: 0.5 + Math.random() * 1.5, gold: Math.random() < 0.12,
+      }));
+    }
+    function draw(t) {
+      ctx.clearRect(0, 0, c.width, c.height);
+      for (const s of list) {
+        const a = reduce ? 0.7 : 0.35 + 0.65 * Math.abs(Math.sin(s.p + t * 0.0006 * s.s));
+        ctx.fillStyle = s.gold ? `rgba(255,226,122,${a})` : `rgba(235,235,255,${a})`;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+      }
+      if (!reduce) requestAnimationFrame(draw);
+    }
+    addEventListener("resize", resize); resize(); requestAnimationFrame(draw);
+  }
+
+  init();
+})();

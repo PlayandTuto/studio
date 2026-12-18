@@ -1,6 +1,6 @@
 # Buduje stronę i publikuje ją na GitHub Pages.
 # Przy każdym pushu, codziennie o 6:00 (UTC) i ręcznie (Actions → Run workflow)
-# pobiera świeże dane z Game Jolt do games.json.
+# pobiera świeże dane z Game Jolt do games.json i posts.json.
 #
 # WAŻNE: Settings → Pages → Build and deployment → Source: "GitHub Actions"
 
@@ -41,14 +41,14 @@ jobs:
         with:
           node-version: 20
 
-      - name: Pobierz gry z Game Jolt
+      - name: Pobierz gry i posty z Game Jolt
         run: node scripts/update-gamejolt.mjs
 
       - name: Przygotuj pliki strony
         run: |
           mkdir -p _site
-          cp index.html games.json _site/
-          [ -d assets ] && cp -r assets _site/ || true
+          cp *.html *.json _site/
+          cp -r assets _site/
           touch _site/.nojekyll
 
       - uses: actions/configure-pages@v5

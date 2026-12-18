@@ -1,0 +1,60 @@
+{
+  "updated": "2026-12-19T00:00:00Z",
+  "posts": [
+    {
+      "id": 28298179,
+      "url": "https://gamejolt.com/p/someone-here-is-still-breathing-rsxz2bhu",
+      "published": 1793404305895,
+      "text": "Someone here is still breathing",
+      "has_article": false,
+      "image": "https://m.gjcdn.net/fireside-post-image/900/54235558-uc5vbxid-v4.webp",
+      "likes": 1,
+      "comments": 0,
+      "game": null
+    },
+    {
+      "id": 21976846,
+      "url": "https://gamejolt.com/p/omega-spamton-got-small-update-added-focus-mode-on-shift-button-in-qdjcnbww",
+      "published": 1749477871181,
+      "text": "Omega Spamton got small update",
+      "has_article": false,
+      "image": null,
+      "likes": 2,
+      "comments": 0,
+      "game": { "id": 700608, "title": "Omega Spamton", "url": "https://gamejolt.com/games/omegaspamton/700608" }
+    },
+    {
+      "id": 7278866,
+      "url": "https://gamejolt.com/p/fixed-screen-mode-abnnnvbg",
+      "published": 1648838893420,
+      "text": "Fixed Screen Mode!",
+      "has_article": false,
+      "image": null,
+      "likes": 4,
+      "comments": 0,
+      "game": { "id": 700608, "title": "Omega Spamton", "url": "https://gamejolt.com/games/omegaspamton/700608" }
+    },
+    {
+      "id": 3856383,
+      "url": "https://gamejolt.com/p/alpha-1-1-changelog-english-foxy-now-has-a-greater-view-range-the-djp2pvmy",
+      "published": 1619079166173,
+      "text": "ALPHA 1.1 Changelog (English)",
+      "has_article": false,
+      "image": null,
+      "likes": 1,
+      "comments": 0,
+      "game": { "id": 608943, "title": "Juniorsky Nightmare", "url": "https://gamejolt.com/games/Juniorskynightmare/608943" }
+    },
+    {
+      "id": 3856372,
+      "url": "https://gamejolt.com/p/alpha-1-1-changelog-polish-od-teraz-foxy-ma-wiekszy-zasieg-widze-svwb6bvi",
+      "published": 1619079046552,
+      "text": "ALPHA 1.1 Changelog (Polish)",
+      "has_article": false,
+      "image": null,
+      "likes": 1,
+      "comments": 0,
+      "game": { "id": 608943, "title": "Juniorsky Nightmare", "url": "https://gamejolt.com/games/Juniorskynightmare/608943" }
+    }
+  ]
+}
