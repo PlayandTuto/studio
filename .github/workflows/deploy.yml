@@ -29,7 +29,13 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      # To repo używa skrótów SHA-256, a actions/checkout tworzy repo SHA-1
+      # i nie potrafi pobrać takiego commita. Zwykły git clone sam rozpoznaje format.
+      - name: Pobierz repo
+        run: |
+          git clone --depth 1 --branch "${{ github.ref_name }}" \
+            "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
+          git log -1 --format='%H %s'
 
       - uses: actions/setup-node@v4
         with:
