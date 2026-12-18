@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlayandTuto Studio – niezależne gry</title>
+<meta name="description" content="PlayandTuto Studio – jednoosobowe studio gier niezależnych. Gry dostępne na Game Jolt.">
+<meta property="og:title" content="PlayandTuto Studio">
+<meta property="og:description" content="Jednoosobowe studio gier niezależnych. Zagraj na Game Jolt.">
+<meta property="og:image" content="https://m.gjcdn.net/user-header/950/4952852-crop0_177_1500_552-vacrc8bx-v4.webp">
+<link rel="icon" href="https://m.gjcdn.net/user-avatar/200/4952852-qwqiaagj-v4.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#0b0a1f; --night-2:#141235; --ink:#ecebff; --muted:#a6a3d6;
+    --star:#ffe27a; --rose:#ff6fae; --sky:#7cc8ff;
+    --gj:#ccff00; --gj-ink:#1b1b1b;
+    --card:#17153a; --line:#2c2965;
+    --r:18px;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--night-2)}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink); font:16px/1.6 "Manrope",system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #3b2a8a55, transparent 60%),
+      radial-gradient(900px 500px at -10% 30%, #ff6fae22, transparent 60%),
+      linear-gradient(180deg,var(--night) 0%, var(--night-2) 100%);
+    min-height:100vh; overflow-x:hidden;
+  }
+  #stars{position:fixed; inset:0; z-index:-1; pointer-events:none}
+  a{color:inherit}
+  .wrap{width:min(1120px, 100% - 40px); margin-inline:auto}
+
+  /* nav */
+  nav{position:sticky; top:0; z-index:10; backdrop-filter:blur(10px); background:#0b0a1fcc; border-bottom:1px solid #ffffff10}
+  nav .wrap{display:flex; align-items:center; gap:18px; height:64px}
+  .brand{display:flex; align-items:center; gap:10px; font:700 17px "Unbounded",sans-serif; text-decoration:none; letter-spacing:.3px}
+  .brand img{width:34px; height:34px; border-radius:50%; border:2px solid var(--star); object-fit:cover}
+  nav .links{margin-left:auto; display:flex; gap:22px; font-weight:600; font-size:15px}
+  nav .links a{text-decoration:none; color:var(--muted)}
+  nav .links a:hover{color:var(--ink)}
+  @media (max-width:640px){ nav .links a:not(.keep){display:none} }
+
+  /* buttons */
+  .btn{display:inline-flex; align-items:center; gap:10px; padding:12px 20px; border-radius:999px; font-weight:800; text-decoration:none; transition:transform .15s, box-shadow .15s; border:0; cursor:pointer; font-size:15px}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-gj{background:var(--gj); color:var(--gj-ink); box-shadow:0 6px 24px #ccff0033}
+  .btn-gj:hover{box-shadow:0 10px 30px #ccff0055}
+  .btn-ghost{background:#ffffff0f; color:var(--ink); border:1px solid #ffffff22}
+  .gj-mark{width:18px; height:18px}
+
+  /* hero */
+  .hero{position:relative; padding:90px 0 70px}
+  .hero-banner{position:absolute; inset:0 0 auto 0; height:100%; z-index:-1; opacity:.28;
+    background-size:cover; background-position:center;
+    mask-image:linear-gradient(180deg,#000 10%,transparent 95%); -webkit-mask-image:linear-gradient(180deg,#000 10%,transparent 95%)}
+  .eyebrow{display:inline-flex; align-items:center; gap:8px; color:var(--star); font-weight:800; font-size:13px; letter-spacing:2px; text-transform:uppercase}
+  h1{font:900 clamp(38px,7vw,80px)/1.02 "Unbounded",sans-serif; margin:14px 0 18px; letter-spacing:-1px}
+  h1 .accent{background:linear-gradient(90deg,var(--star),var(--rose) 60%,var(--sky)); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .lead{font-size:clamp(17px,2vw,20px); color:var(--muted); max-width:620px; margin:0 0 30px}
+  .cta{display:flex; flex-wrap:wrap; gap:12px}
+  .stats{display:flex; gap:34px; margin-top:44px; flex-wrap:wrap}
+  .stat b{display:block; font:800 30px "Unbounded",sans-serif}
+  .stat span{color:var(--muted); font-size:14px}
+
+  /* sections */
+  section{padding:60px 0}
+  h2{font:800 clamp(26px,3.6vw,38px)/1.1 "Unbounded",sans-serif; margin:0 0 8px}
+  .sub{color:var(--muted); margin:0 0 30px}
+  .head-row{display:flex; justify-content:space-between; align-items:end; gap:20px; flex-wrap:wrap}
+
+  /* games */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:22px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); overflow:hidden; display:flex; flex-direction:column; transition:transform .2s, border-color .2s, box-shadow .2s; text-decoration:none}
+  .card:hover{transform:translateY(-4px); border-color:#5b55c9; box-shadow:0 18px 40px #00000066}
+  .thumb{aspect-ratio:16/9; background:#221f52 center/cover no-repeat; position:relative}
+  .thumb img{width:100%; height:100%; object-fit:cover; display:block}
+  .badge{position:absolute; top:12px; left:12px; padding:5px 11px; border-radius:999px; font-size:12px; font-weight:800; letter-spacing:.4px; backdrop-filter:blur(6px)}
+  .s-finished{background:#2fd17ad9; color:#04210f}
+  .s-wip{background:#ffe27ae0; color:#2b2200}
+  .s-devlog{background:#7cc8ffe0; color:#04203a}
+  .s-canceled{background:#2a2a3ad9; color:#d7d6ee; border:1px solid #ffffff33}
+  .s-soon{background:#ff6faee6; color:#2c0016}
+  .card.canceled .thumb img{filter:grayscale(.7) brightness(.75)}
+  .body{padding:18px 20px 20px; display:flex; flex-direction:column; gap:10px; flex:1}
+  .body h3{margin:0; font:700 19px/1.25 "Unbounded",sans-serif}
+  .body p{margin:0; color:var(--muted); font-size:15px}
+  .meta{display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:8px}
+  .chip{font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; background:#ffffff0d; border:1px solid #ffffff1a; color:var(--muted)}
+  .play{display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-top:1px solid var(--line); font-weight:800; font-size:14px; color:var(--gj)}
+  .card.canceled .play{color:var(--muted)}
+
+  /* featured (projekt w produkcji poza Game Jolt) */
+  .featured{display:grid; grid-template-columns:1.1fr 1fr; gap:0; background:linear-gradient(135deg,#231c5c,#3a1748); border:1px solid #5b4bb5; border-radius:24px; overflow:hidden}
+  .featured .art{min-height:300px; position:relative; background:
+      radial-gradient(circle at 30% 40%, #ffe27a 0 2px, transparent 3px),
+      radial-gradient(circle at 70% 20%, #fff 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 55% 75%, #fff 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 15% 80%, #7cc8ff 0 2px, transparent 3px),
+      radial-gradient(circle at 85% 65%, #ff6fae 0 2px, transparent 3px),
+      radial-gradient(ellipse at 50% 120%, #ffffff30, transparent 55%),
+      linear-gradient(180deg,#120f3a,#2b1f6e 60%,#6b4bb0);
+    display:grid; place-items:center}
+  .featured .kanji{font:900 clamp(48px,7vw,84px) "Unbounded",serif; color:#fff; text-shadow:0 0 30px #ffe27a88; letter-spacing:4px; writing-mode:horizontal-tb}
+  .featured .info{padding:34px}
+  .featured h3{font:800 26px/1.15 "Unbounded",sans-serif; margin:12px 0 4px}
+  .featured .en{color:var(--star); font-weight:700; margin:0 0 14px}
+  .featured ul{margin:16px 0 0; padding:0; list-style:none; display:grid; gap:8px}
+  .featured li{display:flex; gap:10px; color:#d9d6ff}
+  .featured li::before{content:"✦"; color:var(--star)}
+  @media (max-width:800px){ .featured{grid-template-columns:1fr} .featured .art{min-height:200px} }
+
+  /* about */
+  .about{display:grid; grid-template-columns:auto 1fr; gap:34px; align-items:center; background:#ffffff08; border:1px solid #ffffff14; border-radius:24px; padding:34px}
+  .about img{width:140px; height:140px; border-radius:50%; object-fit:cover; border:3px solid var(--star); box-shadow:0 0 0 8px #ffe27a18}
+  .about p{color:#d6d4f5; margin:0 0 12px}
+  @media (max-width:640px){ .about{grid-template-columns:1fr; text-align:center} .about img{margin-inline:auto} }
+
+  .socials{display:flex; gap:12px; flex-wrap:wrap; margin-top:18px}
+  footer{padding:40px 0 60px; color:var(--muted); font-size:14px; border-top:1px solid #ffffff10; margin-top:40px}
+  footer .wrap{display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap}
+  .updated{opacity:.7}
+  .skeleton{background:linear-gradient(90deg,#1b1945,#25225a,#1b1945); background-size:200% 100%; animation:sh 1.4s infinite; border-radius:var(--r); height:330px}
+  @keyframes sh{to{background-position:-200% 0}}
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important; animation:none!important} }
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><img id="nav-avatar" alt="" src="https://m.gjcdn.net/user-avatar/200/4952852-qwqiaagj-v4.webp"><span data-cfg="studioName">PlayandTuto Studio</span></a>
+    <div class="links">
+      <a href="#gry">Gry</a>
+      <a href="#w-produkcji">W produkcji</a>
+      <a href="#o-studiu">O studiu</a>
+      <a class="keep" id="nav-gj" href="https://gamejolt.com/@PlayandTutoYTPl" target="_blank" rel="noopener">Game Jolt ↗</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-banner" id="hero-banner"></div>
+  <div class="wrap">
+    <div class="eyebrow">✦ Jednoosobowe studio gier</div>
+    <h1><span data-cfg="studioName">PlayandTuto Studio</span><br><span class="accent">gry z pasji</span></h1>
+    <p class="lead" data-cfg="tagline">Tworzę gry niezależne, fangry i bullet-hell – od pomysłu, przez grafikę i muzykę, po ostatni bug. Wszystkie projekty znajdziesz na Game Jolt.</p>
+    <div class="cta">
+      <a class="btn btn-gj" id="hero-gj" href="https://gamejolt.com/@PlayandTutoYTPl" target="_blank" rel="noopener">
+        <svg class="gj-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+        Obserwuj na Game Jolt
+      </a>
+      <a class="btn btn-ghost" href="#gry">Zobacz gry ↓</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="stat-games">3</b><span>gry na Game Jolt</span></div>
+      <div class="stat"><b id="stat-followers">10</b><span>obserwujących</span></div>
+      <div class="stat"><b>1</b><span>osoba w studiu</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="gry">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <h2>Gry</h2>
+          <p class="sub">Lista pobiera się automatycznie z mojego profilu na Game Jolt.</p>
+        </div>
+        <a class="btn btn-ghost" id="all-games" href="https://gamejolt.com/@PlayandTutoYTPl/games" target="_blank" rel="noopener">Wszystkie na Game Jolt ↗</a>
+      </div>
+      <div class="grid" id="games"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+    </div>
+  </section>
+
+  <section id="w-produkcji">
+    <div class="wrap">
+      <h2>W produkcji</h2>
+      <p class="sub">Nad tym pracuję teraz.</p>
+      <div id="upcoming"></div>
+    </div>
+  </section>
+
+  <section id="o-studiu">
+    <div class="wrap">
+      <div class="about">
+        <img id="about-avatar" alt="Awatar studia" src="https://m.gjcdn.net/user-avatar/200/4952852-qwqiaagj-v4.webp">
+        <div>
+          <h2>O studiu</h2>
+          <p data-cfg="about">PlayandTuto Studio to jednoosobowe studio – sam projektuję, programuję, rysuję i testuję. Robię gry, w które sam chciałbym zagrać: szybkie, kolorowe i z charakterem.</p>
+          <p>Masz pytanie, pomysł albo znalazłeś błąd? Napisz do mnie na Game Jolt.</p>
+          <div class="socials" id="socials"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year"></span> <span data-cfg="studioName">PlayandTuto Studio</span></span>
+    <span class="updated" id="updated"></span>
+  </div>
+</footer>
+
+<script>
+/* ===================== KONFIGURACJA – edytuj tutaj ===================== */
+const CONFIG = {
+  studioName: "PlayandTuto Studio",
+  tagline: "Tworzę gry niezależne, fangry i bullet-hell – od pomysłu, przez grafikę i muzykę, po ostatni bug. Wszystkie projekty znajdziesz na Game Jolt.",
+  about: "PlayandTuto Studio to jednoosobowe studio – sam projektuję, programuję, rysuję i testuję. Robię gry, w które sam chciałbym zagrać: szybkie, kolorowe i z charakterem.",
+  gamejoltUser: "PlayandTutoYTPl",
+
+  // Linki w sekcji „O studiu”. Dopisz/usuń według potrzeb.
+  socials: [
+    { label: "Game Jolt", url: "https://gamejolt.com/@PlayandTutoYTPl", gj: true },
+    { label: "GitHub", url: "https://github.com/PlayandTuto" },
+    // { label: "YouTube", url: "https://youtube.com/@TwojKanal" },
+  ],
+
+  // Gry, których kolejność chcesz wymusić (ID z Game Jolt) – reszta trafi na koniec.
+  pinned: [],
+  // Gry z Game Jolt, których nie chcesz pokazywać (ID).
+  hidden: [],
+  // Własne opisy gier (ID -> tekst), nadpisują opis z games.json.
+  descriptions: {
+    1007505: "", // Ultimate Memes Night – dopisz opis
+    700608: "Walka z Omega Spamtonem – fanowski bossfight inspirowany Deltarune.",
+    608943: "", // Juniorsky Nightmare – dopisz opis
+  },
+
+  // Projekty, których (jeszcze) nie ma na Game Jolt. Usuń, jeśli nie chcesz ich pokazywać.
+  upcoming: [
+    {
+      title: "Touhou Hoshinonazo",
+      subtitle: "~ Mystery of the Magnificent Sky",
+      kanji: "東方星の謎",
+      text: "Fanowski shmup w świecie Touhou Project, tworzony w GameMakerze. Wyprawa ponad chmury Gensokyo, gdzie gwiazdy kryją tajemnicę.",
+      points: [
+        "Grywalne: Reimu, Marisa, Sanae i Sakuya",
+        "6 etapów + Extra, kilka poziomów trudności",
+        "Pasek marzeń i karty Overdrive po pokonaniu bossa",
+        "Wersja polska i angielska",
+      ],
+      url: "", // np. link do strony gry na Game Jolt, gdy już powstanie
+    },
+  ],
+};
+/* ====================================================================== */
+
+const STATUS_LABEL = { finished:"Ukończona", wip:"W produkcji", devlog:"Devlog", canceled:"Anulowana" };
+
+// Dane zapasowe – używane, gdy games.json nie da się wczytać (np. przy otwarciu pliku lokalnie).
+const FALLBACK = {"updated":"2026-12-19T00:00:00Z","profile":{"username":"PlayandTutoYTPl","url":"https://gamejolt.com/@PlayandTutoYTPl","avatar":"https://m.gjcdn.net/user-avatar/200/4952852-qwqiaagj-v4.webp","header":"https://m.gjcdn.net/user-header/950/4952852-crop0_177_1500_552-vacrc8bx-v4.webp","follower_count":10},"games":[{"id":1007505,"title":"Ultimate Memes Night","url":"https://gamejolt.com/games/ultimatememesnight/1007505","thumbnail":"https://m.gjcdn.net/game-thumbnail/500/1007505-n9jakniz-v4.webp","status":"devlog","platforms":[],"follower_count":5},{"id":700608,"title":"Omega Spamton","url":"https://gamejolt.com/games/omegaspamton/700608","thumbnail":"https://m.gjcdn.net/game-thumbnail/500/700608-qnfji8xa-v4.webp","status":"finished","platforms":["Windows"],"follower_count":17},{"id":608943,"title":"Juniorsky Nightmare","url":"https://gamejolt.com/games/Juniorskynightmare/608943","thumbnail":"https://m.gjcdn.net/game-thumbnail/500/608943-crop6_19_595_350-urihe6gc-v4.webp","status":"canceled","platforms":["Windows"],"follower_count":5}]};
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const GJ_ICON = '<svg class="gj-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>';
+
+function applyConfig() {
+  document.querySelectorAll("[data-cfg]").forEach((el) => { const v = CONFIG[el.dataset.cfg]; if (v) el.textContent = v; });
+  document.title = `${CONFIG.studioName} – niezależne gry`;
+  const gj = `https://gamejolt.com/@${CONFIG.gamejoltUser}`;
+  ["#nav-gj", "#hero-gj"].forEach((s) => ($(s).href = gj));
+  $("#all-games").href = `${gj}/games`;
+  $("#year").textContent = new Date().getFullYear();
+  $("#socials").innerHTML = CONFIG.socials.map((s) =>
+    `<a class="btn ${s.gj ? "btn-gj" : "btn-ghost"}" href="${esc(s.url)}" target="_blank" rel="noopener">${s.gj ? GJ_ICON : ""}${esc(s.label)}</a>`).join("");
+}
+
+function sortGames(games) {
+  const pin = CONFIG.pinned;
+  const order = { finished:0, devlog:1, wip:1, canceled:3 };
+  return games
+    .filter((g) => !CONFIG.hidden.includes(g.id))
+    .sort((a, b) => {
+      const pa = pin.indexOf(a.id), pb = pin.indexOf(b.id);
+      if (pa !== -1 || pb !== -1) return (pa === -1 ? 1e9 : pa) - (pb === -1 ? 1e9 : pb);
+      return (order[a.status] ?? 2) - (order[b.status] ?? 2) || b.follower_count - a.follower_count;
+    });
+}
+
+function renderGames(games) {
+  if (!games.length) { $("#games").innerHTML = '<p class="sub">Na razie brak gier – zajrzyj wkrótce!</p>'; return; }
+  $("#games").innerHTML = sortGames(games).map((g) => {
+    const desc = CONFIG.descriptions[g.id] || g.description || "";
+    const chips = [...(g.platforms || []), g.follower_count ? `♥ ${g.follower_count}` : ""].filter(Boolean);
+    const canceled = g.status === "canceled";
+    return `<a class="card ${canceled ? "canceled" : ""}" href="${esc(g.url)}" target="_blank" rel="noopener">
+      <div class="thumb">
+        ${g.thumbnail ? `<img loading="lazy" src="${esc(g.thumbnail)}" alt="${esc(g.title)}" onerror="this.remove()">` : ""}
+        <span class="badge s-${esc(g.status)}">${STATUS_LABEL[g.status] || "Gra"}</span>
+      </div>
+      <div class="body">
+        <h3>${esc(g.title)}</h3>
+        ${desc ? `<p>${esc(desc)}</p>` : ""}
+        ${chips.length ? `<div class="meta">${chips.map((c) => `<span class="chip">${esc(c)}</span>`).join("")}</div>` : ""}
+      </div>
+      <div class="play"><span>${canceled ? "Zobacz na Game Jolt" : "Zagraj na Game Jolt"}</span><span>↗</span></div>
+    </a>`;
+  }).join("");
+}
+
+function renderUpcoming() {
+  const list = CONFIG.upcoming || [];
+  if (!list.length) { $("#w-produkcji").remove(); document.querySelector('a[href="#w-produkcji"]')?.remove(); return; }
+  $("#upcoming").innerHTML = list.map((p) => `
+    <article class="featured">
+      <div class="art"><div class="kanji">${esc(p.kanji || p.title)}</div></div>
+      <div class="info">
+        <span class="badge s-soon" style="position:static">W produkcji</span>
+        <h3>${esc(p.title)}</h3>
+        ${p.subtitle ? `<p class="en">${esc(p.subtitle)}</p>` : ""}
+        <p style="color:#d9d6ff;margin:0">${esc(p.text)}</p>
+        ${p.points?.length ? `<ul>${p.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+        ${p.url ? `<div style="margin-top:22px"><a class="btn btn-gj" href="${esc(p.url)}" target="_blank" rel="noopener">${GJ_ICON}Obserwuj projekt</a></div>` : ""}
+      </div>
+    </article>`).join('<div style="height:22px"></div>');
+}
+
+function renderProfile(p) {
+  if (!p) return;
+  if (p.avatar) ["#nav-avatar", "#about-avatar"].forEach((s) => ($(s).src = p.avatar));
+  if (p.header) $("#hero-banner").style.backgroundImage = `url("${p.header}")`;
+  if (p.follower_count != null) $("#stat-followers").textContent = p.follower_count;
+}
+
+async function loadData() {
+  try {
+    const res = await fetch("games.json", { cache: "no-cache" });
+    if (!res.ok) throw 0;
+    return await res.json();
+  } catch { return FALLBACK; }
+}
+
+(async () => {
+  applyConfig();
+  renderUpcoming();
+  const data = await loadData();
+  renderProfile(data.profile);
+  const games = (data.games || []).filter((g) => !CONFIG.hidden.includes(g.id));
+  $("#stat-games").textContent = games.length;
+  renderGames(games);
+  if (data.updated) $("#updated").textContent = "Dane z Game Jolt: " + new Date(data.updated).toLocaleDateString("pl-PL");
+})();
+
+// Gwiaździste tło
+(() => {
+  const c = $("#stars"), ctx = c.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let stars = [];
+  function resize() {
+    c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio;
+    const n = Math.round((innerWidth * innerHeight) / 6000);
+    stars = Array.from({ length: n }, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height,
+      r: (Math.random() * 1.2 + 0.3) * devicePixelRatio, p: Math.random() * Math.PI * 2,
+      s: 0.5 + Math.random() * 1.5, gold: Math.random() < 0.12,
+    }));
+  }
+  function draw(t) {
+    ctx.clearRect(0, 0, c.width, c.height);
+    for (const s of stars) {
+      const a = reduce ? 0.7 : 0.35 + 0.65 * Math.abs(Math.sin(s.p + t * 0.0006 * s.s));
+      ctx.fillStyle = s.gold ? `rgba(255,226,122,${a})` : `rgba(235,235,255,${a})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+    }
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  addEventListener("resize", resize); resize(); requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

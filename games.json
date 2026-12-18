@@ -1,0 +1,44 @@
+{
+  "updated": "2026-12-19T00:00:00Z",
+  "profile": {
+    "id": 4952852,
+    "username": "PlayandTutoYTPl",
+    "display_name": "PlayandTutoYTPl",
+    "url": "https://gamejolt.com/@PlayandTutoYTPl",
+    "avatar": "https://m.gjcdn.net/user-avatar/200/4952852-qwqiaagj-v4.webp",
+    "header": "https://m.gjcdn.net/user-header/950/4952852-crop0_177_1500_552-vacrc8bx-v4.webp",
+    "follower_count": 10
+  },
+  "games": [
+    {
+      "id": 1007505,
+      "title": "Ultimate Memes Night",
+      "url": "https://gamejolt.com/games/ultimatememesnight/1007505",
+      "thumbnail": "https://m.gjcdn.net/game-thumbnail/500/1007505-n9jakniz-v4.webp",
+      "status": "devlog",
+      "platforms": [],
+      "follower_count": 5,
+      "description": ""
+    },
+    {
+      "id": 700608,
+      "title": "Omega Spamton",
+      "url": "https://gamejolt.com/games/omegaspamton/700608",
+      "thumbnail": "https://m.gjcdn.net/game-thumbnail/500/700608-qnfji8xa-v4.webp",
+      "status": "finished",
+      "platforms": ["Windows"],
+      "follower_count": 17,
+      "description": "Omega Spamton fight"
+    },
+    {
+      "id": 608943,
+      "title": "Juniorsky Nightmare",
+      "url": "https://gamejolt.com/games/Juniorskynightmare/608943",
+      "thumbnail": "https://m.gjcdn.net/game-thumbnail/500/608943-crop6_19_595_350-urihe6gc-v4.webp",
+      "status": "canceled",
+      "platforms": ["Windows"],
+      "follower_count": 5,
+      "description": ""
+    }
+  ]
+}
