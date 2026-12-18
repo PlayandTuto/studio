@@ -20,13 +20,14 @@ window.CONFIG = {
     // { label: "YouTube", url: "https://youtube.com/@TwojKanal" },
   ],
 
-  // Gry: wymuszona kolejność (ID z Game Jolt), ukryte gry, własne opisy.
+  // Gry: wymuszona kolejność (ID z Game Jolt), ukryte gry.
+  // Opisy pobierają się z Game Jolt; wpis w „descriptions” je nadpisuje (pusty = opis z Game Jolt).
   pinned: [],
   hidden: [],
   descriptions: {
-    1007505: "", // Ultimate Memes Night – dopisz opis
-    700608: "Walka z Omega Spamtonem – fanowski bossfight inspirowany Deltarune.",
-    608943: "", // Juniorsky Nightmare – dopisz opis
+    1007505: "", // Ultimate Memes Night
+    700608: "", // Omega Spamton
+    608943: "", // Juniorsky Nightmare
   },
 
   // Aktualności: ID postów, których nie chcesz pokazywać.
@@ -34,21 +35,4 @@ window.CONFIG = {
   // Ile postów/gier pokazać na stronie głównej.
   homePosts: 3,
   homeGames: 3,
-
-  // Projekty, których (jeszcze) nie ma na Game Jolt. Wyczyść tablicę, by ukryć sekcję.
-  upcoming: [
-    {
-      title: "Touhou Hoshinonazo",
-      subtitle: "~ Mystery of the Magnificent Sky",
-      kanji: "東方星の謎",
-      text: "Fanowski shmup w świecie Touhou Project, tworzony w GameMakerze. Wyprawa ponad chmury Gensokyo, gdzie gwiazdy kryją tajemnicę.",
-      points: [
-        "Grywalne: Reimu, Marisa, Sanae i Sakuya",
-        "6 etapów + Extra, kilka poziomów trudności",
-        "Pasek marzeń i karty Overdrive po pokonaniu bossa",
-        "Wersja polska i angielska",
-      ],
-      url: "", // link do strony gry na Game Jolt, gdy już powstanie
-    },
-  ],
 };

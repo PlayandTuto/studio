@@ -18,7 +18,9 @@
       "status": "devlog",
       "platforms": [],
       "follower_count": 5,
-      "description": ""
+      "description": "",
+      "tags": [],
+      "header": ""
     },
     {
       "id": 700608,
@@ -26,9 +28,13 @@
       "url": "https://gamejolt.com/games/omegaspamton/700608",
       "thumbnail": "https://m.gjcdn.net/game-thumbnail/500/700608-qnfji8xa-v4.webp",
       "status": "finished",
-      "platforms": ["Windows"],
+      "platforms": [
+        "Windows"
+      ],
       "follower_count": 17,
-      "description": "Omega Spamton fight"
+      "description": "Omega spamton by PlayandTuto",
+      "tags": [],
+      "header": ""
     },
     {
       "id": 608943,
@@ -36,9 +42,13 @@
       "url": "https://gamejolt.com/games/Juniorskynightmare/608943",
       "thumbnail": "https://m.gjcdn.net/game-thumbnail/500/608943-crop6_19_595_350-urihe6gc-v4.webp",
       "status": "canceled",
-      "platforms": ["Windows"],
+      "platforms": [
+        "Windows"
+      ],
       "follower_count": 5,
-      "description": ""
+      "description": "",
+      "tags": [],
+      "header": ""
     }
   ]
 }

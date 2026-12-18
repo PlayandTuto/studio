@@ -55,6 +55,45 @@ function mapGame(g) {
   };
 }
 
+// Opis gry na Game Jolt to dokument edytora (JSON). Zamieniamy go na zwykły tekst + listę tagów.
+function parseContent(raw) {
+  let doc;
+  try { doc = typeof raw === "string" ? JSON.parse(raw) : raw; } catch { return { text: "", tags: [] }; }
+  const tags = [];
+  const BLOCKS = new Set(["paragraph", "heading", "listItem", "blockquote", "codeBlock", "spoiler"]);
+  function walk(node) {
+    if (!node) return "";
+    if (node.type === "text") return node.text || "";
+    if (node.type === "hardBreak") return "\n";
+    if (node.type === "tag" || node.type === "hashtag") { const t = node.attrs?.text || node.text; if (t) tags.push(t); return ""; }
+    if (node.type === "mention") return "@" + (node.attrs?.username || "");
+    if (node.type === "gjEmoji") return "";
+    const inner = (node.content || []).map(walk).join("");
+    if (node.type === "listItem") return "• " + inner.trim() + "\n";
+    return BLOCKS.has(node.type) ? inner.trim() + "\n" : inner;
+  }
+  const text = (doc?.content || []).map(walk).join("").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  return { text, tags: [...new Set(tags)] };
+}
+
+// Szczegóły gry (opis, tagi, baner). Jeśli się nie uda – gra zostaje z podstawowymi danymi.
+async function gameDetails(g, old) {
+  try {
+    const { game } = await getJson(`${API}/discover/games/${g.id}`);
+    const { text, tags } = parseContent(game?.description_content);
+    return {
+      ...g,
+      description: text || old?.description || "",
+      tags: tags.length ? tags : old?.tags || [],
+      header: game?.header_media_item?.mediaserver_url || game?.header_media_item?.img_url || old?.header || "",
+      follower_count: game?.follower_count ?? g.follower_count,
+    };
+  } catch (e) {
+    console.warn(`Brak szczegółów gry ${g.title}: ${e.message}`);
+    return { ...g, description: old?.description || "", tags: old?.tags || [], header: old?.header || "" };
+  }
+}
+
 function mapPost(p) {
   const media = (p.media || [])[0];
   return {
@@ -103,7 +142,8 @@ async function updateGames() {
   if (!Array.isArray(rawGames)) throw new Error("Nieoczekiwany format odpowiedzi Game Jolt (brak listy gier)");
 
   const oldById = new Map((previous.games ?? []).map((g) => [g.id, g]));
-  const games = rawGames.map(mapGame).map((g) => ({ ...g, description: oldById.get(g.id)?.description ?? "" }));
+  const games = [];
+  for (const g of rawGames.map(mapGame)) games.push(await gameDetails(g, oldById.get(g.id)));
 
   const data = {
     updated: new Date().toISOString(),
