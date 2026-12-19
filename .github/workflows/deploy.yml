@@ -51,6 +51,17 @@ jobs:
           cp -r assets _site/
           touch _site/.nojekyll
 
+      - name: Sprawdź ustawienie GitHub Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TYPE=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type || echo unknown)
+          echo "Źródło GitHub Pages: $TYPE"
+          if [ "$TYPE" = "legacy" ]; then
+            echo "::error title=Złe źródło GitHub Pages::Strona jest publikowana z gałęzi i nadpisuje świeże dane z Game Jolt. Ustaw Settings → Pages → Source: GitHub Actions."
+            exit 1
+          fi
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
