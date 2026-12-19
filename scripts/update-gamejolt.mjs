@@ -63,20 +63,39 @@ function parseContent(raw) {
   const BLOCKS = new Set(["paragraph", "heading", "listItem", "blockquote", "codeBlock", "spoiler"]);
   function walk(node) {
     if (!node) return "";
-    if (node.type === "text") return node.text || "";
+    if (node.type === "text") {
+      const tagMark = (node.marks || []).find((m) => m.type === "tag" || m.type === "hashtag");
+      if (tagMark) { const t = tagMark.attrs?.tag || String(node.text || "").replace(/^#/, ""); if (t) tags.push(t); return ""; }
+      return node.text || "";
+    }
     if (node.type === "hardBreak") return "\n";
     if (node.type === "tag" || node.type === "hashtag") { const t = node.attrs?.text || node.text; if (t) tags.push(t); return ""; }
     if (node.type === "mention") return "@" + (node.attrs?.username || "");
     if (node.type === "gjEmoji") return "";
     const inner = (node.content || []).map(walk).join("");
     if (node.type === "listItem") return "• " + inner.trim() + "\n";
-    return BLOCKS.has(node.type) ? inner.trim() + "\n" : inner;
+    if (node.type === "bulletList" || node.type === "orderedList") return inner + "\n";
+    if (!BLOCKS.has(node.type)) return inner;
+    return inner.trim() ? inner.trim() + "\n\n" : "";
   }
   const text = (doc?.content || []).map(walk).join("").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
   return { text, tags: [...new Set(tags)] };
 }
 
-// Szczegóły gry (opis, tagi, baner). Jeśli się nie uda – gra zostaje z podstawowymi danymi.
+// Ocena wieku Game Jolt (TIGRS): 1 = dla wszystkich, 2 = nastolatki, 3 = dorośli.
+const AGE = { 1: "everyone", 2: "teen", 3: "mature" };
+const DESCRIPTORS = [
+  "cartoon_violence", "fantasy_violence", "realistic_violence", "bloodshed", "sexual_violence",
+  "alcohol", "drugs", "tobacco", "nudity", "sexual_themes", "language", "humor", "gambling",
+];
+function maturity(game) {
+  if (!game) return null;
+  const rating = AGE[game.tigrs_age] || (game.has_adult_content ? "mature" : null);
+  const content = DESCRIPTORS.filter((d) => Number(game[`tigrs_${d}`]) > 0);
+  return { rating, content };
+}
+
+// Szczegóły gry (opis, tagi, baner, ocena wieku). Jeśli się nie uda – gra zostaje z podstawowymi danymi.
 async function gameDetails(g, old) {
   try {
     const { game } = await getJson(`${API}/discover/games/${g.id}`);
@@ -87,10 +106,11 @@ async function gameDetails(g, old) {
       tags: tags.length ? tags : old?.tags || [],
       header: game?.header_media_item?.mediaserver_url || game?.header_media_item?.img_url || old?.header || "",
       follower_count: game?.follower_count ?? g.follower_count,
+      maturity: maturity(game) ?? old?.maturity ?? null,
     };
   } catch (e) {
     console.warn(`Brak szczegółów gry ${g.title}: ${e.message}`);
-    return { ...g, description: old?.description || "", tags: old?.tags || [], header: old?.header || "" };
+    return { ...g, description: old?.description || "", tags: old?.tags || [], header: old?.header || "", maturity: old?.maturity ?? null };
   }
 }
 

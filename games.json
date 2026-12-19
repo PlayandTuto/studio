@@ -20,7 +20,8 @@
       "follower_count": 5,
       "description": "",
       "tags": [],
-      "header": ""
+      "header": "",
+      "maturity": null
     },
     {
       "id": 700608,
@@ -34,7 +35,8 @@
       "follower_count": 17,
       "description": "Omega spamton by PlayandTuto",
       "tags": [],
-      "header": ""
+      "header": "",
+      "maturity": null
     },
     {
       "id": 608943,
@@ -48,7 +50,11 @@
       "follower_count": 5,
       "description": "",
       "tags": [],
-      "header": ""
+      "header": "",
+      "maturity": {
+        "rating": "teen",
+        "content": []
+      }
     }
   ]
 }

@@ -180,3 +180,17 @@ footer a{color:var(--muted)} footer a:hover{color:var(--ink)}
 .game-cols .head-row h2{margin-bottom:18px}
 .feed.compact .post .p-img{width:160px}
 @media (max-width:860px){ .game-head, .game-cols{grid-template-columns:1fr} .game-cols{gap:36px} }
+
+/* ---------- filtry gier ---------- */
+.game-filters{display:grid; gap:12px; margin:0 0 30px; padding:18px 20px; background:#ffffff07; border:1px solid #ffffff14; border-radius:var(--r)}
+.game-filters:empty{display:none}
+.filter-group{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+.filter-label{width:96px; flex:none; font-size:12px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; color:var(--star)}
+.filter:disabled{opacity:.35; cursor:default}
+.empty .filter{margin-left:10px}
+@media (max-width:640px){ .filter-label{width:100%} }
+.chip.rating{color:var(--ink)}
+.r-everyone{background:#2fd17a22; border-color:#2fd17a55}
+.r-teen{background:#ffe27a1f; border-color:#ffe27a55}
+.r-mature{background:#ff6fae22; border-color:#ff6fae66}
+.content-note{color:var(--muted); font-size:14px; margin:14px 0 0}

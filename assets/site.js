@@ -5,6 +5,14 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const GJ_ICON = '<svg class="gj-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>';
   const STATUS_LABEL = { finished: "Ukończona", wip: "W produkcji", devlog: "Devlog", canceled: "Anulowana" };
+  const RATING_LABEL = { everyone: "Dla wszystkich", teen: "Nastolatki", mature: "Dla dorosłych", none: "Bez oceny" };
+  const CONTENT_LABEL = {
+    cartoon_violence: "Przemoc kreskówkowa", fantasy_violence: "Przemoc fantasy", realistic_violence: "Realistyczna przemoc",
+    bloodshed: "Krew", sexual_violence: "Przemoc seksualna", alcohol: "Alkohol", drugs: "Narkotyki", tobacco: "Tytoń",
+    nudity: "Nagość", sexual_themes: "Treści seksualne", language: "Wulgaryzmy", humor: "Humor dla dorosłych", gambling: "Hazard",
+  };
+  const ratingOf = (g) => g.maturity?.rating || "none";
+  const platformsOf = (g) => (g.platforms?.length ? g.platforms : ["Brak plików"]);
   const GJ_PROFILE = `https://gamejolt.com/@${C.gamejoltUser}`;
   const DEFAULT_AVATAR = "https://m.gjcdn.net/user-avatar/200/4952852-qwqiaagj-v4.webp";
   const page = document.body.dataset.page;
@@ -69,7 +77,7 @@
 
   function gameCard(g, newsCount) {
     const desc = gameDesc(g);
-    const chips = [...(g.platforms || []), g.follower_count ? `♥ ${g.follower_count}` : "", newsCount ? `📰 ${newsCount}` : ""].filter(Boolean);
+    const chips = [...(g.platforms || []), g.maturity?.rating ? RATING_LABEL[g.maturity.rating] : "", g.follower_count ? `♥ ${g.follower_count}` : "", newsCount ? `📰 ${newsCount}` : ""].filter(Boolean);
     const canceled = g.status === "canceled";
     return `<a class="card ${canceled ? "canceled" : ""}" href="${gamePage(g)}">
       <div class="thumb">
@@ -145,6 +153,51 @@
     const f = $("#stat-followers"); if (f && p.follower_count != null) f.textContent = p.follower_count;
   }
 
+  /* ---------- filtr gier ---------- */
+  function gamesPage(games, posts) {
+    const GROUPS = [
+      { key: "status", param: "status", label: "Status", of: (g) => [g.status], name: (v) => STATUS_LABEL[v] || v },
+      { key: "platform", param: "platforma", label: "Platforma", of: platformsOf, name: (v) => v },
+      { key: "rating", param: "wiek", label: "Maturity", of: (g) => [ratingOf(g)], name: (v) => RATING_LABEL[v] || v },
+    ];
+    const ORDER = { status: ["finished", "wip", "devlog", "canceled"], rating: ["everyone", "teen", "mature", "none"] };
+    const params = new URLSearchParams(location.search);
+    const sel = {};
+    GROUPS.forEach((gr) => {
+      const values = [...new Set(games.flatMap(gr.of))];
+      const ord = ORDER[gr.key];
+      gr.values = ord ? values.sort((a, b) => ord.indexOf(a) - ord.indexOf(b)) : values.sort();
+      const want = params.get(gr.param);
+      sel[gr.key] = gr.values.includes(want) ? want : "all";
+    });
+    const bar = $("#game-filters"), grid = $("#games");
+    const matches = (g, skip) => GROUPS.every((gr) => gr.key === skip || sel[gr.key] === "all" || gr.of(g).includes(sel[gr.key]));
+
+    function show() {
+      bar.innerHTML = GROUPS.filter((gr) => gr.values.length > 1).map((gr) => {
+        const base = games.filter((g) => matches(g, gr.key));
+        const btn = (v, label) => {
+          const n = v === "all" ? base.length : base.filter((g) => gr.of(g).includes(v)).length;
+          return `<button class="filter" data-g="${gr.key}" data-v="${esc(v)}" aria-pressed="${sel[gr.key] === v}"${n ? "" : " disabled"}>${esc(label)}<span class="n">${n}</span></button>`;
+        };
+        return `<div class="filter-group" role="group" aria-label="${gr.label}"><span class="filter-label">${gr.label}</span>
+          ${btn("all", "Wszystkie")}${gr.values.map((v) => btn(v, gr.name(v))).join("")}</div>`;
+      }).join("");
+      const list = games.filter((g) => matches(g));
+      renderGames(grid, list, posts);
+      if (!list.length) grid.innerHTML = '<p class="empty">Żadna gra nie pasuje do wybranych filtrów. <button class="filter" id="reset">Wyczyść filtry</button></p>';
+      const url = new URL(location.href);
+      GROUPS.forEach((gr) => (sel[gr.key] === "all" ? url.searchParams.delete(gr.param) : url.searchParams.set(gr.param, sel[gr.key])));
+      history.replaceState(null, "", url);
+    }
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("#reset")) { GROUPS.forEach((gr) => (sel[gr.key] = "all")); show(); return; }
+      const b = e.target.closest("#game-filters .filter"); if (!b || b.disabled) return;
+      sel[b.dataset.g] = b.dataset.v; show();
+    });
+    show();
+  }
+
   /* ---------- podstrona gry ---------- */
   function gamePageView(games, posts, avatar) {
     const id = Number(new URLSearchParams(location.search).get("id"));
@@ -174,6 +227,7 @@
               <h1>${esc(g.title)}</h1>
               <div class="meta">
                 ${(g.platforms || []).map((x) => `<span class="chip">${esc(x)}</span>`).join("")}
+                ${g.maturity?.rating ? `<span class="chip rating r-${g.maturity.rating}">${RATING_LABEL[g.maturity.rating]}</span>` : ""}
                 ${g.follower_count ? `<span class="chip">♥ ${g.follower_count} obserwujących</span>` : ""}
                 ${own.length ? `<span class="chip">📰 ${own.length} ${own.length === 1 ? "post" : own.length < 5 ? "posty" : "postów"}</span>` : ""}
               </div>
@@ -190,6 +244,7 @@
             <h2>O grze</h2>
             ${desc ? `<p class="game-desc">${esc(desc)}</p>` : '<p class="sub">Opis pojawi się wkrótce.</p>'}
             ${g.tags?.length ? `<div class="meta" style="margin-top:18px">${g.tags.map((t) => `<span class="chip">#${esc(t)}</span>`).join("")}</div>` : ""}
+            ${g.maturity?.content?.length ? `<p class="content-note">Zawiera: ${g.maturity.content.map((c) => esc(CONTENT_LABEL[c] || c)).join(", ")}</p>` : ""}
           </div>
           <div>
             <div class="head-row"><h2>Aktualności gry</h2>${own.length ? `<a class="news-all" href="aktualnosci.html?gra=${g.id}">Wszystkie →</a>` : ""}</div>
@@ -262,7 +317,7 @@
       renderGames($("#games"), games, posts, C.homeGames);
       renderFeed($("#feed"), posts.slice(0, C.homePosts), avatar, true);
     } else if (page === "gry") {
-      renderGames($("#games"), games, posts);
+      gamesPage(games, posts);
     } else if (page === "gra") {
       gamePageView(games, posts, avatar);
     } else if (page === "aktualnosci") {
