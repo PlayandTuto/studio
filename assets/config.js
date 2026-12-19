@@ -9,7 +9,7 @@ window.CONFIG = {
 
   // Tekst na podstronie „O studiu” (każdy element tablicy to osobny akapit).
   about: [
-    "PlayandTuto Studio to jednoosobowe studio – sam projektuję, programuję, rysuję i testuję. Robię gry, w które sam chciałbym zagrać: szybkie, kolorowe i z charakterem.",
+    "PlayandTuto Studio to jednoosobowe studio - Robię gry jak mi się zachce",
     "Masz pytanie, pomysł albo znalazłeś błąd? Napisz do mnie na Game Jolt.",
   ],
 
