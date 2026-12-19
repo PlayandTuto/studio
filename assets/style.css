@@ -194,3 +194,21 @@ footer a{color:var(--muted)} footer a:hover{color:var(--ink)}
 .r-teen{background:#ffe27a1f; border-color:#ffe27a55}
 .r-mature{background:#ff6fae22; border-color:#ff6fae66}
 .content-note{color:var(--muted); font-size:14px; margin:14px 0 0}
+
+/* ---------- zwijany panel filtrów ---------- */
+.filters-box{margin:0 0 30px; background:#ffffff07; border:1px solid #ffffff14; border-radius:var(--r)}
+.filters-box summary{list-style:none; display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:14px 20px; cursor:pointer; user-select:none}
+.filters-box summary::-webkit-details-marker{display:none}
+.filters-box summary:hover .sum-title{color:var(--star)}
+.sum-title{font-weight:800; transition:color .15s}
+.sum-active{display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1}
+.sum-active .hint{color:var(--muted); font-size:14px}
+.chip.on{background:#ffe27a22; border-color:#ffe27a66; color:var(--star)}
+.clear{background:none; border:0; color:var(--muted); font:700 13px "Manrope",sans-serif; text-decoration:underline; cursor:pointer; padding:4px}
+.clear:hover{color:var(--ink)}
+.sum-arrow{margin-left:auto; color:var(--muted); transition:transform .2s}
+.filters-box[open] .sum-arrow{transform:rotate(180deg)}
+.filters-box .game-filters{margin:0; border:0; border-top:1px solid #ffffff14; border-radius:0; background:none}
+.filter-label{width:170px; white-space:nowrap}
+.btn-yt{background:#ff0033; color:#fff; box-shadow:0 6px 24px #ff003333}
+.btn-yt:hover{box-shadow:0 10px 30px #ff003355}

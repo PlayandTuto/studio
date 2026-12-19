@@ -4,6 +4,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const GJ_ICON = '<svg class="gj-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>';
+  const YT_ICON = '<svg class="gj-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9L15.5 12z"/></svg>';
   const STATUS_LABEL = { finished: "Ukończona", wip: "W produkcji", devlog: "Devlog", canceled: "Anulowana" };
   const RATING_LABEL = { everyone: "Dla wszystkich", teen: "Nastolatki", mature: "Dla dorosłych", none: "Bez oceny" };
   const CONTENT_LABEL = {
@@ -142,7 +143,7 @@
 
   function renderSocials(el) {
     el.innerHTML = C.socials.map((s) =>
-      `<a class="btn ${s.gj ? "btn-gj" : "btn-ghost"}" href="${esc(s.url)}" target="_blank" rel="noopener">${s.gj ? GJ_ICON : ""}${esc(s.label)}</a>`).join("");
+      `<a class="btn ${s.gj ? "btn-gj" : s.yt ? "btn-yt" : "btn-ghost"}" href="${esc(s.url)}" target="_blank" rel="noopener">${s.gj ? GJ_ICON : s.yt ? YT_ICON : ""}${esc(s.label)}</a>`).join("");
   }
 
   function applyProfile(p) {
@@ -158,7 +159,7 @@
     const GROUPS = [
       { key: "status", param: "status", label: "Status", of: (g) => [g.status], name: (v) => STATUS_LABEL[v] || v },
       { key: "platform", param: "platforma", label: "Platforma", of: platformsOf, name: (v) => v },
-      { key: "rating", param: "wiek", label: "Maturity", of: (g) => [ratingOf(g)], name: (v) => RATING_LABEL[v] || v },
+      { key: "rating", param: "wiek", label: "Kategoria wiekowa", of: (g) => [ratingOf(g)], name: (v) => RATING_LABEL[v] || v },
     ];
     const ORDER = { status: ["finished", "wip", "devlog", "canceled"], rating: ["everyone", "teen", "mature", "none"] };
     const params = new URLSearchParams(location.search);
@@ -171,9 +172,11 @@
       sel[gr.key] = gr.values.includes(want) ? want : "all";
     });
     const bar = $("#game-filters"), grid = $("#games");
+    if (GROUPS.every((gr) => gr.values.length < 2)) $("#filters-box").remove();
     const matches = (g, skip) => GROUPS.every((gr) => gr.key === skip || sel[gr.key] === "all" || gr.of(g).includes(sel[gr.key]));
 
     function show() {
+      if (!bar.isConnected) { renderGames(grid, games, posts); return; }
       bar.innerHTML = GROUPS.filter((gr) => gr.values.length > 1).map((gr) => {
         const base = games.filter((g) => matches(g, gr.key));
         const btn = (v, label) => {
@@ -183,6 +186,10 @@
         return `<div class="filter-group" role="group" aria-label="${gr.label}"><span class="filter-label">${gr.label}</span>
           ${btn("all", "Wszystkie")}${gr.values.map((v) => btn(v, gr.name(v))).join("")}</div>`;
       }).join("");
+      const active = GROUPS.filter((gr) => sel[gr.key] !== "all").map((gr) => gr.name(sel[gr.key]));
+      $("#filter-summary").innerHTML = active.length
+        ? active.map((a) => `<span class="chip on">${esc(a)}</span>`).join("") + `<button class="clear" id="clear-filters" type="button">Wyczyść</button>`
+        : '<span class="hint">wszystkie gry</span>';
       const list = games.filter((g) => matches(g));
       renderGames(grid, list, posts);
       if (!list.length) grid.innerHTML = '<p class="empty">Żadna gra nie pasuje do wybranych filtrów. <button class="filter" id="reset">Wyczyść filtry</button></p>';
@@ -191,7 +198,7 @@
       history.replaceState(null, "", url);
     }
     document.addEventListener("click", (e) => {
-      if (e.target.closest("#reset")) { GROUPS.forEach((gr) => (sel[gr.key] = "all")); show(); return; }
+      if (e.target.closest("#reset, #clear-filters")) { e.preventDefault(); GROUPS.forEach((gr) => (sel[gr.key] = "all")); show(); return; }
       const b = e.target.closest("#game-filters .filter"); if (!b || b.disabled) return;
       sel[b.dataset.g] = b.dataset.v; show();
     });

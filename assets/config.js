@@ -4,7 +4,7 @@
    ===================================================================== */
 window.CONFIG = {
   studioName: "PlayandTuto Studio",
-  tagline: "Tworzę gry niezależne, fangry i bullet-hell – od pomysłu, przez grafikę i muzykę, po ostatni bug. Wszystkie projekty znajdziesz na Game Jolt.",
+  tagline: "Tworzę gry, bo lubie",
   gamejoltUser: "PlayandTutoYTPl",
 
   // Tekst na podstronie „O studiu” (każdy element tablicy to osobny akapit).
@@ -16,8 +16,7 @@ window.CONFIG = {
   // Linki na podstronie „O studiu” i w stopce.
   socials: [
     { label: "Game Jolt", url: "https://gamejolt.com/@PlayandTutoYTPl", gj: true },
-    { label: "GitHub", url: "https://github.com/PlayandTuto" },
-    // { label: "YouTube", url: "https://youtube.com/@TwojKanal" },
+    { label: "YouTube", url: "https://www.youtube.com/@playandtutopl", yt: true },
   ],
 
   // Gry: wymuszona kolejność (ID z Game Jolt), ukryte gry.
